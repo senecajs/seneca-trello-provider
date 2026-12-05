@@ -31,3 +31,16 @@ history. 0.3.0 and 0.3.1 were never published.
 * README: Seneca 4 install line, plugins loaded by full name.
 * `repository.url` uses `git+https`, `publishConfig` sets public access, and
   the package includes `CHANGES.md`.
+* Tests run on the Node.js test runner (`node:test`) with
+  `node:assert/strict` instead of jest 29. The tests stay in TypeScript:
+  `npm test` compiles them with `src/` into `dist-test/` (`tsc -p test`,
+  ignored by git) and runs them. The 4 tests are the same. `toEqual` is
+  `equal` or `deepEqual`, `toMatchObject` is `partialDeepStrictEqual`,
+  `toContain` on a board name is `match`, `toBeNull` is `equal` to `null`,
+  and `toBeDefined` is `notEqual` to `undefined`. The compile also writes
+  `package.json` to `dist-test/`, since the plugin reads its version from
+  `../package.json`. `npm test` prints a coverage report of `src/`, as jest
+  did, with no threshold. `test-nocov` runs the tests without it. jest,
+  `@types/jest`, esbuild, esbuild-jest, `jest.config.js` and the
+  `test-watch` script are removed. The repository has an `.nvmrc` that
+  selects Node.js 24.

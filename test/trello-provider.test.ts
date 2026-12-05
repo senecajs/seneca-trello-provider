@@ -1,7 +1,11 @@
 /* Copyright © 2022 Seneca Project Contributors, MIT License. */
 
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+
 import * as Fs from 'fs'
 import * as Http from 'http'
+import * as Path from 'path'
 
 
 
@@ -12,7 +16,11 @@ const SenecaMsgTest = require('seneca-msg-test')
 import TrelloProvider from '../src/trello-provider'
 import TrelloProviderDoc from '../src/TrelloProvider-doc'
 
-const BasicMessages = require('./basic.messages.js')
+// npm test runs this file compiled, from dist-test/test. The fixture files
+// stay in test/.
+const TEST_DIR = Path.join(__dirname, '..', '..', 'test')
+
+const BasicMessages = require(Path.join(TEST_DIR, 'basic.messages.js'))
 
 
 // Live tests call the Trello API. They need a Trello key, user token and
@@ -22,8 +30,8 @@ const BasicMessages = require('./basic.messages.js')
 // contains 'Welcome Board'). Without them the same tests run against a
 // local mock of the Trello API, and the env plugin gets dummy values.
 let Config: any = undefined
-if (Fs.existsSync(__dirname + '/local-config.js')) {
-  Config = require('./local-config')
+if (Fs.existsSync(TEST_DIR + '/local-config.js')) {
+  Config = require(Path.join(TEST_DIR, 'local-config'))
 }
 else if (process.env.TRELLO_APIKEY && process.env.TRELLO_USERTOKEN &&
   process.env.TRELLO_BOARD0_ID) {
@@ -43,13 +51,13 @@ if (!LIVE) {
 
 let mock: MockTrelloApi | null = null
 
-beforeAll(async () => {
+before(async () => {
   if (!LIVE) {
     mock = await makeMockTrelloApi()
   }
 })
 
-afterAll(async () => {
+after(async () => {
   if (mock) {
     await mock.close()
   }
@@ -59,15 +67,15 @@ afterAll(async () => {
 describe('trello-provider', () => {
 
   test('happy', async () => {
-    expect(TrelloProvider).toBeDefined()
-    expect(TrelloProviderDoc).toBeDefined()
+    assert.notEqual(TrelloProvider, undefined)
+    assert.notEqual(TrelloProviderDoc, undefined)
 
     const seneca = await makeSeneca()
     let sdk = seneca.export('TrelloProvider/sdk')()
-    expect(sdk).toBeDefined()
+    assert.notEqual(sdk, undefined)
 
-    expect(await seneca.post('sys:provider,provider:trello,get:info'))
-      .toMatchObject({
+    assert.partialDeepStrictEqual(
+      await seneca.post('sys:provider,provider:trello,get:info'), {
         ok: true,
         name: 'trello',
       })
@@ -111,36 +119,36 @@ describe('trello-provider', () => {
     const seneca = await makeSeneca()
 
     const list = await seneca.entity("provider/trello/board").list$()
-    expect(list.length > 0).toBeTruthy()
+    assert.ok(list.length > 0)
 
     const board0 = await seneca.entity("provider/trello/board")
       .load$(Config.board0.id)
-    expect(board0.name).toContain('Welcome Board')
+    assert.match(board0.name, /Welcome Board/)
 
     board0.desc = 'DESC:' + Math.random()
     let board0r = await board0.save$()
-    expect(board0r.id).toEqual(board0.id)
-    expect(board0r.desc).toEqual(board0.desc)
+    assert.equal(board0r.id, board0.id)
+    assert.equal(board0r.desc, board0.desc)
 
     const board0u = await seneca.entity("provider/trello/board")
       .load$(Config.board0.id)
-    expect(board0u.name).toContain('Welcome Board')
-    expect(board0u.desc).toEqual(board0r.desc)
+    assert.match(board0u.name, /Welcome Board/)
+    assert.equal(board0u.desc, board0r.desc)
 
     if (mock) {
       // Trello answers a malformed board id with 400 'invalid id', which
       // the plugin turns into a null load.
-      expect(await seneca.entity("provider/trello/board")
-        .load$('not-a-board-id')).toBeNull()
+      assert.equal(await seneca.entity("provider/trello/board")
+        .load$('not-a-board-id'), null)
 
-      expect(mock.calls.map((c) => c.method + ' ' + c.path)).toEqual([
+      assert.deepEqual(mock.calls.map((c) => c.method + ' ' + c.path), [
         'GET /1/members/me/boards',
         'GET /1/boards/' + MOCK_BOARD0_ID,
         'PUT /1/boards/' + MOCK_BOARD0_ID,
         'GET /1/boards/' + MOCK_BOARD0_ID,
         'GET /1/boards/not-a-board-id',
       ])
-      expect(mock.calls[2].query.desc).toEqual(board0.desc)
+      assert.equal(mock.calls[2].query.desc, board0.desc)
     }
 
     await seneca.close()
@@ -154,7 +162,7 @@ async function makeSeneca() {
     .use('@seneca/entity')
     .use('@seneca/env', {
       // debug: true,
-      file: [__dirname + '/local-env.js;?'],
+      file: [TEST_DIR + '/local-env.js;?'],
       var: {
         $TRELLO_APIKEY: String,
         $TRELLO_USERTOKEN: String,
