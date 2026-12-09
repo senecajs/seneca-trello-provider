@@ -21,10 +21,6 @@ Requires Seneca 4 and Node.js 24 or later.
 $ npm install seneca@^4 @seneca/entity @seneca/provider @seneca/env @seneca/trello-provider
 ```
 
-
-
-<!--START:options-->
-
 ## Quick Example
 
 ```js
@@ -84,51 +80,56 @@ If you're using this module and need help, you can:
 
 ## API
 
-### Options
+<!--START:options-->
 
-*None.*
+
+## Options
+
+* `debug` : boolean <i><small>false</small></i>
 
 
 <!--END:options-->
 
 <!--START:action-list-->
 
-### Action Patterns
 
-* ["role":"entity","base":"trello","cmd":"list","name":"board","zone":"provider"](#-roleentitybasetrellocmdlistnameboardzoneprovider-)
-* ["role":"entity","base":"trello","cmd":"load","name":"board","zone":"provider"](#-roleentitybasetrellocmdloadnameboardzoneprovider-)
-* ["role":"entity","base":"trello","cmd":"save","name":"board","zone":"provider"](#-roleentitybasetrellocmdsavenameboardzoneprovider-)
-* ["sys":"provider","get":"info","provider":"trello"](#-sysprovidergetinfoprovidertrello-)
+## Action Patterns
+
+* [sys:entity,base:trello,cmd:list,name:board,zone:provider](#-sysentitybasetrellocmdlistnameboardzoneprovider-)
+* [sys:entity,base:trello,cmd:load,name:board,zone:provider](#-sysentitybasetrellocmdloadnameboardzoneprovider-)
+* [sys:entity,base:trello,cmd:save,name:board,zone:provider](#-sysentitybasetrellocmdsavenameboardzoneprovider-)
+* [sys:provider,get:info,provider:trello](#-sysprovidergetinfoprovidertrello-)
 
 
 <!--END:action-list-->
 
 <!--START:action-desc-->
 
-### Action Descriptions
 
-### &laquo; `"role":"entity","base":"trello","cmd":"list","name":"board","zone":"provider"` &raquo;
+## Action Descriptions
 
-No description provided.
-
-
-
-----------
-### &laquo; `"role":"entity","base":"trello","cmd":"load","name":"board","zone":"provider"` &raquo;
+### &laquo; `sys:entity,base:trello,cmd:list,name:board,zone:provider` &raquo;
 
 No description provided.
 
 
 
 ----------
-### &laquo; `"role":"entity","base":"trello","cmd":"save","name":"board","zone":"provider"` &raquo;
+### &laquo; `sys:entity,base:trello,cmd:load,name:board,zone:provider` &raquo;
 
 No description provided.
 
 
 
 ----------
-### &laquo; `"sys":"provider","get":"info","provider":"trello"` &raquo;
+### &laquo; `sys:entity,base:trello,cmd:save,name:board,zone:provider` &raquo;
+
+No description provided.
+
+
+
+----------
+### &laquo; `sys:provider,get:info,provider:trello` &raquo;
 
 Get information about the Trello SDK.
 
