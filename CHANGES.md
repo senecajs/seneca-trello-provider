@@ -44,3 +44,8 @@ history. 0.3.0 and 0.3.1 were never published.
   `@types/jest`, esbuild, esbuild-jest, `jest.config.js` and the
   `test-watch` script are removed. The repository has an `.nvmrc` that
   selects Node.js 24.
+* Known security advisories: `npm audit` reports `qs` (high) and `xml2js`
+  (moderate), through the Trello client. The faults are in parsing query
+  strings and XML. The client only writes query strings, and parses XML only
+  if the Trello API answers with it, which it does not: it answers with JSON.
+  A later release will replace the client.
